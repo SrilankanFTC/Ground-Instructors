@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SriLankan FTC Ground Training</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #003366;
+    --primary-light: #004d99;
+    --accent: #c8a84b;
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface2: #eef1f8;
+    --border: #d8dde8;
+    --text: #1a2540;
+    --text-muted: #6b7a99;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --green: #1a7a4a;
+    --green-light: #e8f5ee;
+    --amber: #b8600a;
+    --amber-light: #fef3e2;
+    --shadow: 0 2px 12px rgba(0,51,102,0.08);
+    --shadow-md: 0 4px 20px rgba(0,51,102,0.12);
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+  /* LOADING */
+  #loading-overlay {
+    position: fixed; inset: 0; background: rgba(0,34,85,0.6);
+    z-index: 9999; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px; backdrop-filter: blur(3px);
+  }
+  .loading-spinner { width: 44px; height: 44px; border: 3px solid rgba(255,255,255,0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: white; font-size: 14px; opacity: 0.85; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #002255 0%, #003d80 60%, #004d99 100%); color: white; padding: 0 2rem; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 16px rgba(0,0,0,0.2); }
+  .header-brand { display: flex; align-items: center; gap: 14px; }
+  .header-logo { width: 38px; height: 38px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'DM Serif Display', serif; font-size: 16px; color: #002255; font-weight: 700; }
+  .header-title { font-family: 'DM Serif Display', serif; font-size: 18px; }
+  .header-sub { font-size: 11px; opacity: 0.7; margin-top: 1px; }
+  .nav { display: flex; gap: 4px; }
+  .nav-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); padding: 7px 14px; border-radius: 7px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; transition: all 0.2s; }
+  .nav-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+  .nav-btn.active { background: var(--accent); border-color: var(--accent); color: #002255; font-weight: 600; }
+
+  /* LAYOUT */
+  .main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .card-title::before { content: ''; display: block; width: 4px; height: 18px; background: var(--accent); border-radius: 2px; }
+
+  /* DASHBOARD */
+  .dash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.25rem 1.5rem; box-shadow: var(--shadow); }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-value { font-size: 32px; font-weight: 600; color: var(--primary); line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .stat-card.warn { border-left: 3px solid var(--red); }
+  .stat-card.info { border-left: 3px solid var(--accent); }
+  .stat-card.ok   { border-left: 3px solid var(--green); }
+  .dash-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.18s; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-accent { background: var(--accent); color: #002255; }
+  .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--surface2); }
+  .btn-danger { background: transparent; color: var(--red); border: 1px solid #f0c0bc; }
+  .btn-danger:hover { background: var(--red-light); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #15663d; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* FORMS */
+  .form-group { margin-bottom: 1rem; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 5px; }
+  input[type=text], input[type=date], select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text); background: white; transition: border 0.15s; outline: none; }
+  input[type=text]:focus, input[type=date]:focus, select:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(0,77,153,0.1); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+  /* INSTRUCTOR LIST */
+  .instructor-list { display: grid; gap: 10px; }
+  .instructor-item { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; transition: box-shadow 0.2s; }
+  .instructor-item:hover { box-shadow: var(--shadow); }
+  .instructor-item.expired { border-left: 3px solid var(--red); background: #fff9f9; }
+  .instructor-item.expiring-soon { border-left: 3px solid #e67e22; background: #fffcf5; }
+  .instructor-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+  .instructor-avatar.trainee { background: var(--accent); color: #002255; }
+  .instructor-info { flex: 1; min-width: 0; }
+  .instructor-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .instructor-name.red-alert { color: var(--red) !important; }
+  .instructor-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .instructor-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* BADGES */
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-qualified { background: var(--green-light); color: var(--green); }
+  .badge-trainee   { background: var(--amber-light); color: var(--amber); }
+  .badge-expired   { background: var(--red-light); color: var(--red); }
+  .badge-expiring  { background: #fef3e2; color: #b8600a; }
+
+  /* CLASS LIST */
+  .class-grid { display: grid; gap: 8px; }
+  .class-item { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1.25rem; display: flex; align-items: center; justify-content: space-between; }
+  .class-name { font-size: 14px; font-weight: 500; }
+  .class-code { font-size: 12px; color: var(--text-muted); }
+
+  /* LOG TABLE */
+  .log-table { width: 100%; border-collapse: collapse; }
+  .log-table th { background: var(--surface2); color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 500; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  .log-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  .log-table tr:last-child td { border-bottom: none; }
+  .log-table tr:hover td { background: var(--surface2); }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,20,50,0.5); z-index: 200; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px); padding: 1rem; }
+  .modal-overlay.hidden { display: none; }
+  .modal { background: white; border-radius: var(--radius-lg); box-shadow: 0 20px 60px rgba(0,0,0,0.25); width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 1.5rem 1.5rem 1rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 16px; font-weight: 600; color: var(--primary); }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); line-height: 1; padding: 4px; }
+  .modal-body { padding: 1.5rem; }
+  .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* OBSERVER MULTI-SELECT */
+  .observer-select-wrap { position: relative; }
+  .observer-tags { min-height: 40px; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; cursor: pointer; background: white; transition: border 0.15s; }
+  .observer-tags:focus-within { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(0,77,153,0.1); }
+  .observer-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 2px 8px 2px 10px; font-size: 12px; font-weight: 500; color: var(--primary); }
+  .observer-tag-remove { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px; line-height: 1; padding: 0; margin-left: 2px; }
+  .observer-tag-remove:hover { color: var(--red); }
+  .observer-placeholder { font-size: 13px; color: var(--text-muted); padding: 2px 4px; }
+  .observer-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: white; border: 1px solid var(--border); border-radius: 7px; box-shadow: var(--shadow-md); z-index: 50; max-height: 220px; overflow-y: auto; display: none; }
+  .observer-dropdown.open { display: block; }
+  .observer-option { padding: 9px 14px; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .observer-option:hover { background: var(--surface2); }
+  .observer-option.selected { background: #eef3fa; color: var(--primary); font-weight: 500; }
+  .observer-option-check { color: var(--primary); font-size: 14px; opacity: 0; }
+  .observer-option.selected .observer-option-check { opacity: 1; }
+
+  /* REPORT */
+  .report-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .report-table th { background: var(--primary); color: white; padding: 10px 14px; text-align: left; font-weight: 500; font-size: 12px; }
+  .report-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  .report-table tr:nth-child(even) td { background: var(--surface2); }
+
+  /* MISC */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--primary); }
+  .section-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .empty-state { text-align: center; padding: 3rem; color: var(--text-muted); }
+  .empty-state-text { font-size: 14px; }
+  .alert-banner { background: var(--red-light); border: 1px solid #f0c0bc; border-radius: var(--radius); padding: 12px 16px; margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 10px; }
+  .alert-banner-text { font-size: 13px; color: var(--red); }
+  .audit-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .audit-dot.ok { background: var(--green); }
+  .audit-dot.warn { background: #e67e22; }
+  .audit-dot.danger { background: var(--red); }
+  .audit-dot.none { background: var(--border); }
+  .radio-group { display: flex; gap: 8px; }
+  .radio-btn { flex: 1; }
+  .radio-btn input { display: none; }
+  .radio-btn label { display: block; padding: 8px; border: 1px solid var(--border); border-radius: 7px; text-align: center; cursor: pointer; font-size: 13px; transition: all 0.15s; }
+  .radio-btn input:checked + label { background: var(--primary); color: white; border-color: var(--primary); }
+  .toast { position: fixed; bottom: 2rem; right: 2rem; background: #1a2540; color: white; padding: 12px 20px; border-radius: 8px; font-size: 13px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 999; }
+  .toast.hidden { display: none; }
+
+  @media (max-width: 768px) {
+    .dash-grid { grid-template-columns: 1fr 1fr; }
+    .dash-2col { grid-template-columns: 1fr; }
+    .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    .main { padding: 1rem; }
+    .nav-btn { padding: 6px 10px; font-size: 12px; }
+  }
+  @media print {
+    .header, .nav, .non-print { display: none !important; }
+    .section { display: block !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Loading data from Google Sheets...</div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">UL</div>
+    <div>
+      <div class="header-title">SriLankan FTC Ground Training</div>
+      <div class="header-sub">Flight Training Centre — Instructor Management System</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active"    onclick="showSection('dashboard')">Dashboard</button>
+    <button class="nav-btn"           onclick="showSection('instructors')">Instructors</button>
+    <button class="nav-btn"           onclick="showSection('classes')">Classes</button>
+    <button class="nav-btn"           onclick="showSection('logtraining')">Log Training</button>
+    <button class="nav-btn"           onclick="showSection('reports')">Reports</button>
+  </nav>
+</header>
+
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="section active" id="section-dashboard">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Dashboard</div>
+        <div class="section-sub" id="dash-date"></div>
+      </div>
+    </div>
+    <div class="dash-grid" id="dash-stats"></div>
+    <div id="dash-alerts"></div>
+    <div class="dash-2col">
+      <div class="card">
+        <div class="card-title">Recent Training Logged</div>
+        <div id="dash-recent-log"><div class="empty-state"><div class="empty-state-text">No training logged yet</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Trainee Progress</div>
+        <div id="dash-trainee-progress"><div class="empty-state"><div class="empty-state-text">No trainee instructors</div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Audit Status Overview</div>
+      <div id="dash-audit-overview"></div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTORS -->
+  <div class="section" id="section-instructors">
+    <div class="section-header">
+      <div><div class="section-title">Instructors</div><div class="section-sub">Manage qualified and trainee instructors</div></div>
+      <button class="btn btn-primary" onclick="openAddInstructor()">+ Add Instructor</button>
+    </div>
+    <div class="card"><div class="card-title">Qualified Instructors</div><div class="instructor-list" id="list-qualified"></div></div>
+    <div class="card"><div class="card-title">Trainee Instructors</div><div class="instructor-list" id="list-trainee"></div></div>
+  </div>
+
+  <!-- CLASSES -->
+  <div class="section" id="section-classes">
+    <div class="section-header">
+      <div><div class="section-title">Classes</div><div class="section-sub">Manage ground training subjects</div></div>
+      <button class="btn btn-primary" onclick="openAddClass()">+ Add Class</button>
+    </div>
+    <div class="card"><div class="card-title">Available Classes</div><div class="class-grid" id="class-list"></div></div>
+  </div>
+
+  <!-- LOG TRAINING -->
+  <div class="section" id="section-logtraining">
+    <div class="section-header">
+      <div><div class="section-title">Log Training</div><div class="section-sub">Record instructor-led ground training sessions</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">New Training Entry</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Instructor</label><select id="log-instructor"><option value="">Select instructor...</option></select></div>
+        <div class="form-group"><label class="form-label">Class / Subject</label><select id="log-class"><option value="">Select class...</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Date</label><input type="date" id="log-date"></div>
+        <div class="form-group"><label class="form-label">Duration (hours)</label><input type="text" id="log-duration" placeholder="e.g. 1.5"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observers (optional)</label>
+        <div class="observer-select-wrap" id="observer-wrap">
+          <div class="observer-tags" id="observer-tags" onclick="toggleObserverDropdown()">
+            <span class="observer-placeholder" id="observer-placeholder">Select observers...</span>
+          </div>
+          <div class="observer-dropdown" id="observer-dropdown"></div>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Remarks</label><textarea id="log-remarks" rows="2" placeholder="Optional remarks..."></textarea></div>
+      <button class="btn btn-primary" onclick="logTraining()">Log Training Session</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Training Log</div>
+      <table class="log-table">
+        <thead><tr><th>Date</th><th>Instructor</th><th>Class</th><th>Duration</th><th>Observers</th><th>Remarks</th><th></th></tr></thead>
+        <tbody id="log-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="section" id="section-reports">
+    <div class="section-header"><div><div class="section-title">Reports</div><div class="section-sub">Generate yearly and quarterly training reports</div></div></div>
+    <div class="card non-print">
+      <div class="card-title">Generate Report</div>
+      <div class="form-row-3">
+        <div class="form-group"><label class="form-label">Report Type</label><select id="report-type"><option value="yearly">Yearly</option><option value="quarterly">Quarterly</option></select></div>
+        <div class="form-group"><label class="form-label">Year</label><select id="report-year"></select></div>
+        <div class="form-group"><label class="form-label">Quarter (if quarterly)</label><select id="report-quarter"><option value="1">Q1 (Jan–Mar)</option><option value="2">Q2 (Apr–Jun)</option><option value="3">Q3 (Jul–Sep)</option><option value="4">Q4 (Oct–Dec)</option></select></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+        <button class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+    <div id="report-output"></div>
+  </div>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay hidden" id="modal-instructor">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="modal-instructor-title">Add Instructor</div><button class="modal-close" onclick="closeModal('modal-instructor')">&#x2715;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-instructor-id">
+      <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="inst-name" placeholder="Enter full name"></div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <div class="radio-group">
+          <div class="radio-btn"><input type="radio" name="inst-role" id="role-qualified" value="qualified" checked><label for="role-qualified">Qualified Instructor</label></div>
+          <div class="radio-btn"><input type="radio" name="inst-role" id="role-trainee" value="trainee"><label for="role-trainee">Trainee Instructor</label></div>
+        </div>
+      </div>
+      <div class="form-group" id="training-complete-wrap" style="display:none">
+        <label class="form-label">Training Status</label>
+        <div class="radio-group">
+          <div class="radio-btn"><input type="radio" name="inst-training" id="training-ongoing" value="ongoing" checked><label for="training-ongoing">Training Ongoing</label></div>
+          <div class="radio-btn"><input type="radio" name="inst-training" id="training-done" value="completed"><label for="training-done">Training Completed</label></div>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Date of Last Audit</label><input type="date" id="inst-audit-date"></div>
+      <div class="form-group"><label class="form-label">Employee Number (optional)</label><input type="text" id="inst-empno" placeholder="e.g. UL-1234"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-instructor')">Cancel</button><button class="btn btn-primary" onclick="saveInstructor()">Save</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-class">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="modal-class-title">Add Class</div><button class="modal-close" onclick="closeModal('modal-class')">&#x2715;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-class-id">
+      <div class="form-group"><label class="form-label">Class Code</label><input type="text" id="class-code" placeholder="e.g. OPS-101"></div>
+      <div class="form-group"><label class="form-label">Class Name</label><input type="text" id="class-name-input" placeholder="e.g. Dangerous Goods Awareness"></div>
+      <div class="form-group"><label class="form-label">Category</label><input type="text" id="class-category" placeholder="e.g. Operations, Safety, Technical"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-class')">Cancel</button><button class="btn btn-primary" onclick="saveClass()">Save</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-confirm">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Confirm Delete</div><button class="modal-close" onclick="closeModal('modal-confirm')">&#x2715;</button></div>
+    <div class="modal-body"><p id="confirm-text" style="font-size:14px;color:var(--text)"></p></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-confirm')">Cancel</button><button class="btn btn-danger" id="confirm-ok-btn">Delete</button></div>
+  </div>
+</div>
+
+<script>
+// ===================== LOCAL DATA CACHE =====================
+let data = { instructors: [], classes: [], logs: [] };
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ===================== LOAD FROM SHEETS =====================
+function loadAllData() {
+  setLoading(true);
+  google.script.run
+    .withSuccessHandler(result => {
+      data = result;
+      setLoading(false);
+      renderDashboard();
+      document.getElementById('log-date').value = new Date().toISOString().split('T')[0];
+      initReportYears();
+    })
+    .withFailureHandler(err => {
+      setLoading(false);
+      showToast('Error loading data: ' + err.message);
+    })
+    .getAllData();
+}
+
+function setLoading(on) {
+  document.getElementById('loading-overlay').style.display = on ? 'flex' : 'none';
+}
+
+// ===================== TOAST =====================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 2800);
+}
+
+// ===================== SERVER CALL HELPER =====================
+function callServer(fnName, arg, successMsg, onSuccess) {
+  setLoading(true);
+  google.script.run
+    .withSuccessHandler(() => {
+      loadAllData();
+      if (successMsg) showToast(successMsg);
+      if (onSuccess) onSuccess();
+    })
+    .withFailureHandler(err => {
+      setLoading(false);
+      showToast('Error: ' + err.message);
+    })
+    [fnName](arg);
+}
+
+// ===================== NAVIGATION =====================
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if (b.getAttribute('onclick').includes("'" + name + "'")) b.classList.add('active');
+  });
+  if (name === 'dashboard')   renderDashboard();
+  if (name === 'instructors') renderInstructors();
+  if (name === 'classes')     renderClasses();
+  if (name === 'logtraining') renderLogSection();
+}
+
+// ===================== AUDIT HELPERS =====================
+function getAuditStatus(auditDate) {
+  if (!auditDate) return { status: 'none', label: 'No audit on record', daysLeft: null };
+  const expiry = new Date(auditDate);
+  expiry.setFullYear(expiry.getFullYear() + 1);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const daysLeft = Math.ceil((expiry - today) / 86400000);
+  if (daysLeft < 0)   return { status: 'expired',  label: 'Audit expired', daysLeft };
+  if (daysLeft <= 90) return { status: 'expiring', label: `Expires in ${daysLeft} days`, daysLeft };
+  return { status: 'ok', label: `Valid — expires ${expiry.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`, daysLeft };
+}
+
+function initials(name) { return (name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function instLabel(i) { return (i.role==='trainee' && i.trainingStatus!=='completed') ? `${i.name} (Trainee)` : i.name; }
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  document.getElementById('dash-date').textContent = 'Overview as of ' + new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const qualified    = data.instructors.filter(i => i.role==='qualified' || (i.role==='trainee' && i.trainingStatus==='completed'));
+  const trainees     = data.instructors.filter(i => i.role==='trainee' && i.trainingStatus!=='completed');
+  const expiringSoon = data.instructors.filter(i => getAuditStatus(i.auditDate).status==='expiring');
+  const expired      = data.instructors.filter(i => getAuditStatus(i.auditDate).status==='expired');
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card ok"><div class="stat-label">Qualified Instructors</div><div class="stat-value">${qualified.length}</div><div class="stat-sub">Active</div></div>
+    <div class="stat-card info"><div class="stat-label">Trainee Instructors</div><div class="stat-value">${trainees.length}</div><div class="stat-sub">In training</div></div>
+    <div class="stat-card ${expiringSoon.length>0?'warn':'ok'}"><div class="stat-label">Audits Expiring Soon</div><div class="stat-value" style="color:${expiringSoon.length>0?'#e67e22':'var(--primary)'}">${expiringSoon.length}</div><div class="stat-sub">Within 90 days</div></div>
+    <div class="stat-card ok"><div class="stat-label">Training Sessions</div><div class="stat-value">${data.logs.length}</div><div class="stat-sub">Total logged</div></div>`;
+
+  let alerts = '';
+  if (expired.length)      alerts += `<div class="alert-banner"><div class="alert-banner-text"><strong>Audit Expired:</strong> ${expired.map(i=>i.name).join(', ')}</div></div>`;
+  if (expiringSoon.length) alerts += `<div class="alert-banner" style="background:var(--amber-light);border-color:#f0d0a0"><div class="alert-banner-text" style="color:var(--amber)"><strong>Audits Expiring Soon:</strong> ${expiringSoon.map(i=>`${i.name} (${getAuditStatus(i.auditDate).daysLeft}d)`).join(', ')}</div></div>`;
+  document.getElementById('dash-alerts').innerHTML = alerts;
+
+  const recentLogs = [...data.logs].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+  document.getElementById('dash-recent-log').innerHTML = recentLogs.length
+    ? recentLogs.map(l => {
+        const inst = data.instructors.find(i=>i.id===l.instructorId);
+        const cls  = data.classes.find(c=>c.id===l.classId);
+        return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0">${inst?initials(inst.name):'?'}</div>
+          <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${inst?inst.name:'Unknown'}</div><div style="font-size:12px;color:var(--text-muted)">${cls?cls.name:'Unknown class'}</div></div>
+          <div style="font-size:12px;color:var(--text-muted)">${new Date(l.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div>
+        </div>`;
+      }).join('')
+    : '<div class="empty-state"><div class="empty-state-text">No training logged yet</div></div>';
+
+  const traineeList = data.instructors.filter(i=>i.role==='trainee');
+  document.getElementById('dash-trainee-progress').innerHTML = traineeList.length
+    ? traineeList.map(t => {
+        const cnt = data.logs.filter(l=>l.instructorId===t.id).length;
+        return `<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span style="font-size:13px;font-weight:500">${t.name}</span>
+            <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:${t.trainingStatus==='completed'?'var(--green-light)':'var(--amber-light)'};color:${t.trainingStatus==='completed'?'var(--green)':'var(--amber)'}">${t.trainingStatus==='completed'?'Completed':'In Progress'}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted)">${cnt} session${cnt!==1?'s':''} observed/conducted</div>
+        </div>`;
+      }).join('')
+    : '<div class="empty-state"><div class="empty-state-text">No trainee instructors</div></div>';
+
+  const allInst = [...data.instructors].sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('dash-audit-overview').innerHTML = allInst.length
+    ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">${allInst.map(i=>{
+        const s = getAuditStatus(i.auditDate);
+        const dc = s.status==='ok'?'ok':s.status==='expiring'?'warn':s.status==='expired'?'danger':'none';
+        return `<div style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--surface2);border-radius:7px">
+          <div class="audit-dot ${dc}"></div>
+          <div style="min-width:0"><div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i.name}</div><div style="font-size:11px;color:var(--text-muted)">${s.label}</div></div>
+        </div>`;
+      }).join('')}</div>`
+    : '<div class="empty-state"><div class="empty-state-text">No instructors added yet</div></div>';
+}
+
+// ===================== INSTRUCTORS =====================
+function renderInstructors() {
+  const sorted    = [...data.instructors].sort((a,b)=>a.name.localeCompare(b.name));
+  const qualified = sorted.filter(i=>i.role==='qualified'||(i.role==='trainee'&&i.trainingStatus==='completed'));
+  const trainees  = sorted.filter(i=>i.role==='trainee'&&i.trainingStatus!=='completed');
+  document.getElementById('list-qualified').innerHTML = qualified.length ? qualified.map(renderInstructorItem).join('') : '<div class="empty-state"><div class="empty-state-text">No qualified instructors yet</div></div>';
+  document.getElementById('list-trainee').innerHTML   = trainees.length  ? trainees.map(renderInstructorItem).join('')  : '<div class="empty-state"><div class="empty-state-text">No trainee instructors yet</div></div>';
+}
+
+function renderInstructorItem(i) {
+  const s = getAuditStatus(i.auditDate);
+  const isTrainee   = i.role==='trainee' && i.trainingStatus!=='completed';
+  const itemClass   = s.status==='expired'?'instructor-item expired':s.status==='expiring'?'instructor-item expiring-soon':'instructor-item';
+  const nameClass   = (s.status==='expiring'||s.status==='expired')?'instructor-name red-alert':'instructor-name';
+  const avClass     = isTrainee?'instructor-avatar trainee':'instructor-avatar';
+  const badge       = isTrainee?'<span class="badge badge-trainee">Trainee</span>':'<span class="badge badge-qualified">Qualified</span>';
+  const auditBadge  = s.status==='expired'?'<span class="badge badge-expired">Audit Expired</span>':s.status==='expiring'?'<span class="badge badge-expiring">Audit Expiring</span>':'';
+  const auditInfo   = i.auditDate?`Last audit: ${new Date(i.auditDate).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} &bull; ${s.label}`:'No audit date set';
+  const completeBtn = isTrainee?`<button class="btn btn-success btn-sm" onclick="markTrainingComplete('${i.id}')">&#10003; Training Completed</button>`:'';
+  return `<div class="${itemClass}">
+    <div class="${avClass}">${initials(i.name)}</div>
+    <div class="instructor-info">
+      <div class="${nameClass}">${i.name}${i.empNo?` <span style="font-size:12px;color:var(--text-muted);font-weight:400">(${i.empNo})</span>`:''}</div>
+      <div class="instructor-meta">${badge}${auditBadge}<span style="color:var(--text-muted)">${auditInfo}</span></div>
+    </div>
+    <div class="instructor-actions">
+      ${completeBtn}
+      <button class="btn btn-outline btn-sm" onclick="openEditInstructor('${i.id}')">Edit</button>
+      <button class="btn btn-danger btn-sm"  onclick="confirmDelete('instructor','${i.id}','${i.name.replace(/'/g,"\\'")}')">Delete</button>
+    </div>
+  </div>`;
+}
+
+function openAddInstructor() {
+  document.getElementById('modal-instructor-title').textContent = 'Add Instructor';
+  document.getElementById('edit-instructor-id').value = '';
+  document.getElementById('inst-name').value = '';
+  document.getElementById('inst-empno').value = '';
+  document.getElementById('inst-audit-date').value = '';
+  document.getElementById('role-qualified').checked = true;
+  document.getElementById('training-ongoing').checked = true;
+  document.getElementById('training-complete-wrap').style.display = 'none';
+  openModal('modal-instructor');
+}
+
+function openEditInstructor(id) {
+  const i = data.instructors.find(x=>x.id===id); if(!i) return;
+  document.getElementById('modal-instructor-title').textContent = 'Edit Instructor';
+  document.getElementById('edit-instructor-id').value = id;
+  document.getElementById('inst-name').value = i.name;
+  document.getElementById('inst-empno').value = i.empNo||'';
+  document.getElementById('inst-audit-date').value = i.auditDate||'';
+  if(i.role==='trainee'){
+    document.getElementById('role-trainee').checked = true;
+    document.getElementById('training-complete-wrap').style.display = 'block';
+    document.getElementById(i.trainingStatus==='completed'?'training-done':'training-ongoing').checked = true;
+  } else {
+    document.getElementById('role-qualified').checked = true;
+    document.getElementById('training-complete-wrap').style.display = 'none';
+  }
+  openModal('modal-instructor');
+}
+
+document.querySelectorAll('input[name="inst-role"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('training-complete-wrap').style.display = r.value==='trainee'?'block':'none';
+  });
+});
+
+function saveInstructor() {
+  const name = document.getElementById('inst-name').value.trim();
+  if (!name) { alert('Please enter a name.'); return; }
+  const editId = document.getElementById('edit-instructor-id').value;
+  const id     = editId || uid();
+  const role   = document.querySelector('input[name="inst-role"]:checked').value;
+  const record = {
+    id, name, role,
+    trainingStatus: role==='trainee' ? document.querySelector('input[name="inst-training"]:checked').value : '',
+    auditDate: document.getElementById('inst-audit-date').value,
+    empNo:     document.getElementById('inst-empno').value.trim()
+  };
+  closeModal('modal-instructor');
+  callServer('saveInstructorServer', record, editId?'Instructor updated.':'Instructor added.');
+}
+
+function markTrainingComplete(id) {
+  const i = data.instructors.find(x=>x.id===id); if(!i) return;
+  callServer('saveInstructorServer', {...i, trainingStatus:'completed'}, `${i.name} moved to Qualified Instructors.`);
+}
+
+// ===================== CLASSES =====================
+function renderClasses() {
+  const sorted = [...data.classes].sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('class-list').innerHTML = sorted.length
+    ? sorted.map(c=>`<div class="class-item">
+        <div><div class="class-name">${c.name}</div><div class="class-code">${c.code?c.code+' &bull; ':''}${c.category||'Uncategorised'}</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline btn-sm" onclick="openEditClass('${c.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm"  onclick="confirmDelete('class','${c.id}','${c.name.replace(/'/g,"\\'")}')">Delete</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state"><div class="empty-state-text">No classes added yet</div></div>';
+}
+
+function openAddClass() {
+  document.getElementById('modal-class-title').textContent = 'Add Class';
+  document.getElementById('edit-class-id').value = '';
+  document.getElementById('class-code').value = '';
+  document.getElementById('class-name-input').value = '';
+  document.getElementById('class-category').value = '';
+  openModal('modal-class');
+}
+
+function openEditClass(id) {
+  const c = data.classes.find(x=>x.id===id); if(!c) return;
+  document.getElementById('modal-class-title').textContent = 'Edit Class';
+  document.getElementById('edit-class-id').value = id;
+  document.getElementById('class-code').value = c.code||'';
+  document.getElementById('class-name-input').value = c.name;
+  document.getElementById('class-category').value = c.category||'';
+  openModal('modal-class');
+}
+
+function saveClass() {
+  const name = document.getElementById('class-name-input').value.trim();
+  if (!name) { alert('Please enter a class name.'); return; }
+  const editId = document.getElementById('edit-class-id').value;
+  const record = { id: editId||uid(), name, code: document.getElementById('class-code').value.trim(), category: document.getElementById('class-category').value.trim() };
+  closeModal('modal-class');
+  callServer('saveClassServer', record, editId?'Class updated.':'Class added.');
+}
+
+// ===================== LOG TRAINING =====================
+let selectedObservers = [];
+
+function renderLogSection() {
+  const sortedInst = [...data.instructors].sort((a,b)=>a.name.localeCompare(b.name));
+  const sortedCls  = [...data.classes].sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('log-instructor').innerHTML = '<option value="">Select instructor...</option>' + sortedInst.map(i=>`<option value="${i.id}">${instLabel(i)}</option>`).join('');
+  document.getElementById('log-class').innerHTML      = '<option value="">Select class...</option>'      + sortedCls.map(c=>`<option value="${c.id}">${c.code?c.code+' — ':''}${c.name}</option>`).join('');
+  selectedObservers = [];
+  renderObserverDropdown(sortedInst);
+  renderObserverTags();
+  if (!document.getElementById('log-date').value) document.getElementById('log-date').value = new Date().toISOString().split('T')[0];
+  renderLogTable();
+}
+
+function renderObserverDropdown(sortedInst) {
+  if (!sortedInst) sortedInst = [...data.instructors].sort((a,b)=>a.name.localeCompare(b.name));
+  const dd = document.getElementById('observer-dropdown');
+  dd.innerHTML = sortedInst.length
+    ? sortedInst.map(i=>`<div class="observer-option ${selectedObservers.includes(i.id)?'selected':''}" onclick="toggleObserver('${i.id}',event)"><span>${instLabel(i)}</span><span class="observer-option-check">&#10003;</span></div>`).join('')
+    : '<div class="observer-option" style="color:var(--text-muted);cursor:default">No instructors available</div>';
+}
+
+function toggleObserverDropdown() {
+  const dd = document.getElementById('observer-dropdown');
+  dd.classList.toggle('open');
+  if (dd.classList.contains('open')) { renderObserverDropdown(); document.addEventListener('click', closeObserverOutside, true); }
+}
+function closeObserverOutside(e) {
+  if (!document.getElementById('observer-wrap').contains(e.target)) {
+    document.getElementById('observer-dropdown').classList.remove('open');
+    document.removeEventListener('click', closeObserverOutside, true);
+  }
+}
+function toggleObserver(id, e) {
+  e.stopPropagation();
+  const idx = selectedObservers.indexOf(id);
+  idx > -1 ? selectedObservers.splice(idx,1) : selectedObservers.push(id);
+  renderObserverTags(); renderObserverDropdown();
+}
+function removeObserver(id, e) {
+  e.stopPropagation();
+  selectedObservers = selectedObservers.filter(x=>x!==id);
+  renderObserverTags(); renderObserverDropdown();
+}
+function renderObserverTags() {
+  const el = document.getElementById('observer-tags');
+  el.querySelectorAll('.observer-tag').forEach(t=>t.remove());
+  const ph = document.getElementById('observer-placeholder');
+  if (selectedObservers.length === 0) { ph.style.display=''; return; }
+  ph.style.display = 'none';
+  selectedObservers.forEach(id => {
+    const inst = data.instructors.find(i=>i.id===id); if(!inst) return;
+    const tag = document.createElement('span');
+    tag.className = 'observer-tag';
+    tag.innerHTML = `${inst.name}<button class="observer-tag-remove" onclick="removeObserver('${id}',event)">&#x2715;</button>`;
+    el.insertBefore(tag, ph);
+  });
+}
+
+function renderLogTable() {
+  const sorted = [...data.logs].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('log-tbody').innerHTML = sorted.length
+    ? sorted.map(l => {
+        const inst = data.instructors.find(i=>i.id===l.instructorId);
+        const cls  = data.classes.find(c=>c.id===l.classId);
+        const obs  = (l.observerIds||[]).map(id=>data.instructors.find(i=>i.id===id)?.name).filter(Boolean).join(', ');
+        return `<tr>
+          <td>${new Date(l.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td>
+          <td>${inst?inst.name:'<em>Unknown</em>'}</td>
+          <td>${cls?cls.name:'<em>Unknown</em>'}</td>
+          <td>${l.duration?l.duration+' hr':'—'}</td>
+          <td style="font-size:12px">${obs||'—'}</td>
+          <td style="font-size:12px;color:var(--text-muted)">${l.remarks||'—'}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="confirmDelete('log','${l.id}','this log entry')">Delete</button></td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem">No training sessions logged yet</td></tr>';
+}
+
+function logTraining() {
+  const instructorId = document.getElementById('log-instructor').value;
+  const classId      = document.getElementById('log-class').value;
+  const date         = document.getElementById('log-date').value;
+  if (!instructorId || !classId || !date) { alert('Please fill in instructor, class, and date.'); return; }
+  const record = { id: uid(), instructorId, classId, date, duration: document.getElementById('log-duration').value.trim(), remarks: document.getElementById('log-remarks').value.trim(), observerIds: [...selectedObservers] };
+  document.getElementById('log-duration').value = '';
+  document.getElementById('log-remarks').value  = '';
+  selectedObservers = []; renderObserverTags();
+  callServer('saveLogServer', record, 'Training session logged successfully.');
+}
+
+// ===================== DELETE =====================
+function confirmDelete(type, id, name) {
+  document.getElementById('confirm-text').innerHTML = `Are you sure you want to delete <strong>${name}</strong>? This cannot be undone.`;
+  const fn = type==='instructor'?'deleteInstructorServer':type==='class'?'deleteClassServer':'deleteLogServer';
+  const msg = type==='instructor'?'Instructor deleted.':type==='class'?'Class deleted.':'Log entry deleted.';
+  document.getElementById('confirm-ok-btn').onclick = () => { closeModal('modal-confirm'); callServer(fn, id, msg); };
+  openModal('modal-confirm');
+}
+
+// ===================== REPORTS =====================
+function initReportYears() {
+  const years = new Set(data.logs.map(l=>new Date(l.date).getFullYear()));
+  const y = new Date().getFullYear();
+  [y, y-1, y-2].forEach(yr=>years.add(yr));
+  document.getElementById('report-year').innerHTML = [...years].sort((a,b)=>b-a).map(yr=>`<option value="${yr}">${yr}</option>`).join('');
+}
+
+function generateReport() {
+  initReportYears();
+  const type    = document.getElementById('report-type').value;
+  const year    = parseInt(document.getElementById('report-year').value);
+  const quarter = parseInt(document.getElementById('report-quarter').value);
+  let logs = data.logs.filter(l=>new Date(l.date).getFullYear()===year);
+  let label = `Year ${year}`;
+  if (type==='quarterly') {
+    const qm = {1:[0,1,2],2:[3,4,5],3:[6,7,8],4:[9,10,11]};
+    logs = logs.filter(l=>qm[quarter].includes(new Date(l.date).getMonth()));
+    label = `Q${quarter} ${year}`;
+  }
+  const byInst = {}, byCls = {};
+  logs.forEach(l => {
+    byInst[l.instructorId] = byInst[l.instructorId] || {sessions:0, hours:0};
+    byInst[l.instructorId].sessions++;
+    byInst[l.instructorId].hours += parseFloat(l.duration||0);
+    byCls[l.classId] = (byCls[l.classId]||0) + 1;
+  });
+  const sortedLogs = [...logs].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  document.getElementById('report-output').innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:2px solid var(--primary)">
+        <div><div style="font-family:'DM Serif Display',serif;font-size:22px;color:var(--primary)">Ground Training Report</div><div style="font-size:14px;color:var(--text-muted);margin-top:4px">SriLankan Airlines — Flight Training Centre &bull; Period: ${label}</div></div>
+        <div style="text-align:right;font-size:12px;color:var(--text-muted)">Generated: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem">
+        <div class="stat-card ok"><div class="stat-label">Total Sessions</div><div class="stat-value">${logs.length}</div></div>
+        <div class="stat-card info"><div class="stat-label">Total Hours</div><div class="stat-value">${logs.reduce((s,l)=>s+parseFloat(l.duration||0),0).toFixed(1)}</div></div>
+        <div class="stat-card"><div class="stat-label">Instructors Active</div><div class="stat-value">${Object.keys(byInst).length}</div></div>
+      </div>
+      <div style="margin-bottom:1.5rem">
+        <div class="card-title" style="margin-bottom:.75rem">Sessions by Instructor</div>
+        <table class="report-table"><thead><tr><th>Instructor</th><th>Role</th><th>Sessions</th><th>Hours</th></tr></thead><tbody>
+          ${Object.entries(byInst).sort((a,b)=>b[1].sessions-a[1].sessions).map(([id,d])=>{const i=data.instructors.find(x=>x.id===id);return`<tr><td>${i?i.name:'Unknown'}</td><td>${i?(i.role==='trainee'?'Trainee':'Qualified'):'—'}</td><td>${d.sessions}</td><td>${d.hours.toFixed(1)}</td></tr>`;}).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">No data</td></tr>'}
+        </tbody></table>
+      </div>
+      <div style="margin-bottom:1.5rem">
+        <div class="card-title" style="margin-bottom:.75rem">Sessions by Subject</div>
+        <table class="report-table"><thead><tr><th>Subject</th><th>Code</th><th>Sessions</th></tr></thead><tbody>
+          ${Object.entries(byCls).sort((a,b)=>b[1]-a[1]).map(([id,cnt])=>{const c=data.classes.find(x=>x.id===id);return`<tr><td>${c?c.name:'Unknown'}</td><td>${c?(c.code||'—'):'—'}</td><td>${cnt}</td></tr>`;}).join('')||'<tr><td colspan="3" style="text-align:center;color:var(--text-muted)">No data</td></tr>'}
+        </tbody></table>
+      </div>
+      <div style="margin-bottom:1.5rem">
+        <div class="card-title" style="margin-bottom:.75rem">Instructor Audit Status</div>
+        <table class="report-table"><thead><tr><th>Instructor</th><th>Role</th><th>Last Audit</th><th>Status</th></tr></thead><tbody>
+          ${[...data.instructors].sort((a,b)=>a.name.localeCompare(b.name)).map(i=>{const s=getAuditStatus(i.auditDate);const col=s.status==='ok'?'var(--green)':s.status==='expiring'?'#b8600a':s.status==='expired'?'var(--red)':'var(--text-muted)';return`<tr><td>${i.name}</td><td>${i.role==='trainee'?'Trainee':'Qualified'}</td><td>${i.auditDate?new Date(i.auditDate).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Not set'}</td><td style="color:${col};font-weight:500">${s.label}</td></tr>`;}).join('')}
+        </tbody></table>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:.75rem">Full Training Log — ${label}</div>
+        <table class="report-table"><thead><tr><th>Date</th><th>Instructor</th><th>Subject</th><th>Duration</th><th>Observers</th><th>Remarks</th></tr></thead><tbody>
+          ${sortedLogs.map(l=>{const i=data.instructors.find(x=>x.id===l.instructorId);const c=data.classes.find(x=>x.id===l.classId);const obs=(l.observerIds||[]).map(id=>data.instructors.find(x=>x.id===id)?.name).filter(Boolean).join(', ');return`<tr><td>${new Date(l.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td><td>${i?.name||'?'}</td><td>${c?.name||'?'}</td><td>${l.duration||'—'} hr</td><td style="font-size:12px">${obs||'—'}</td><td style="font-size:12px">${l.remarks||'—'}</td></tr>`;}).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No sessions in this period</td></tr>'}
+        </tbody></table>
+      </div>
+    </div>`;
+}
+
+// ===================== MODAL HELPERS =====================
+function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.add('hidden'); }));
+
+// ===================== INIT =====================
+loadAllData();
+</script>
+</body>
+</html>
